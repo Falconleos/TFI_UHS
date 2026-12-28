@@ -1,0 +1,42 @@
+<main class="page-shell auth-page">
+  <section class="glass-card auth-card">
+    <div class="auth-header">
+      <div>
+        <h1>Iniciar sesión</h1>
+        <p class="subtitle">Accedé a tu cuenta para ver reservas y tu perfil.</p>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="toggleTheme()">
+        {{ isDarkTheme() ? 'Modo claro' : 'Modo oscuro' }}
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+      <label class="field">
+        <span>Usuario</span>
+        <input type="text" formControlName="username" placeholder="leonel_mdp" autocomplete="username" />
+      </label>
+
+      <label class="field">
+        <span>Contraseña</span>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="Tu contraseña"
+          autocomplete="current-password"
+        />
+      </label>
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Ingresando...' : 'Iniciar sesión' }}
+      </button>
+    </form>
+
+    <p class="footer-link">
+      ¿No tenés cuenta? <a routerLink="/register">Crear cuenta</a>
+    </p>
+  </section>
+</main>

@@ -1,0 +1,48 @@
+Requerimientos:
+
+Usuarios y Empleados
+Relación 1 a 1: cada usuario puede tener asociado un único empleado.
+
+Rol base del usuario: todo usuario nace y conserva siempre el rol GUEST.
+
+Transferencia de roles: el empleado tiene su propio conjunto de roles operativos; al crearse, se asocia a un usuario y le transfiere esos roles.
+
+Sincronización de roles: agregar o quitar roles a un empleado impacta automáticamente en el usuario asociado.
+
+Bajas lógicas: tanto usuarios como empleados utilizan eliminación lógica.
+
+Desactivación de empleado: pasa a inactivo y el usuario queda únicamente con el rol GUEST.
+
+Reactivación de empleado: vuelve a estado activo y le devuelve al usuario los roles que el empleado tiene guardados.
+
+Desactivación de usuario: al desactivar un usuario, se desactiva automáticamente su empleado (dejando al usuario solo con GUEST).
+
+Habitaciones y Tipos de Habitación
+Identidad y relación: las habitaciones se identifican por su número y tienen anidado un tipo de habitación.
+
+Datos del tipo de habitación: se identifica por su nombre y define cantidad de pax, precio y descripción.
+
+Actualización de tipos: la modificación de datos de un tipo de habitación se realiza mediante un método update dedicado.
+
+Bajas lógicas: tanto habitaciones como tipos de habitación utilizan eliminación lógica.
+
+Prevención de duplicados inactivos: si se intenta crear una habitación (mismo número) o un tipo de habitación (mismo nombre) que ya existe en estado inactivo, no se permite duplicar; se informa y se consulta si se desea reactivar.
+
+Reservas e Integridad Histórica
+Snapshot de datos: al crear una reserva se guardan copias independientes de pax, precio/tarifa y 
+descripción para que cambios futuros en el tipo de habitación no alteren reservas existentes.
+
+Alcance de cambios en tipos: las modificaciones en pax, precio o descripción 
+aplican únicamente a reservas nuevas.
+
+Desactivación sin conflictos: las habitaciones o tipos de habitación sin 
+reservas activas ni pendientes se desactivan normalmente (las reservas pasadas o canceladas no bloquean la baja).
+
+Desactivación con reservas: si existen reservas activas o pendientes, se avisa y se ofrece un flujo para transferirlas a otra habitación con las mismas caracteristicas
+de cantidad de pax disponible en ese rango de fechas (conservando sus snapshots).
+
+Bloqueo ante imposibilidad de transferencia: si no hay habitación con los mismos pax disponible o no se pueden transferir las reservas, 
+no se permite desactivar la habitación.
+
+ahora bien, hay 2 formas de reservar
+

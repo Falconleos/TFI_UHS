@@ -1,0 +1,368 @@
+<section class="glass-card panel">
+  <div class="section-head">
+    <div>
+      <h2>Accesos principales</h2>
+      <p class="subtitle">Flujo diario de recepción, caja y atención al huésped.</p>
+    </div>
+  </div>
+
+  <div class="action-grid action-grid--primary">
+    <button type="button" class="action-tile action-tile--primary">
+      <span class="tile-icon" aria-hidden="true">
+        <span class="favicon-glyph ico-booking"></span>
+      </span>
+      <span class="tile-body">
+        <span class="tile-title-row">
+          <strong class="tile-title">Crear reserva</strong>
+          <span class="tile-badge">Flujo base</span>
+        </span>
+        <span class="tile-desc">Nueva reserva manual o asistida</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile action-tile--primary">
+      <span class="tile-icon" aria-hidden="true">
+        <span class="favicon-glyph ico-checkin"></span>
+      </span>
+      <span class="tile-body">
+        <span class="tile-title-row">
+          <strong class="tile-title">Check-ins del día</strong>
+          <span class="tile-badge">Hoy</span>
+        </span>
+        <span class="tile-desc">Ingresos programados para hoy</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile action-tile--primary">
+      <span class="tile-icon" aria-hidden="true">
+        <span class="favicon-glyph ico-checkout"></span>
+      </span>
+      <span class="tile-body">
+        <span class="tile-title-row">
+          <strong class="tile-title">Check-outs del día</strong>
+          <span class="tile-badge">Hoy</span>
+        </span>
+        <span class="tile-desc">Cerrar estadías y liberar unidades</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile action-tile--primary">
+      <span class="tile-icon" aria-hidden="true">
+        <span class="favicon-glyph ico-payment"></span>
+      </span>
+      <span class="tile-body">
+        <span class="tile-title-row">
+          <strong class="tile-title">Recibir pago</strong>
+        </span>
+        <span class="tile-desc">Registrar efectivo, débito, crédito o transferencia</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile action-tile--primary">
+      <span class="tile-icon" aria-hidden="true">
+        <span class="favicon-glyph ico-room-service"></span>
+      </span>
+      <span class="tile-body">
+        <span class="tile-title-row">
+          <strong class="tile-title">Servicio al cuarto</strong>
+        </span>
+        <span class="tile-desc">Cargar consumos o pedidos a la cuenta</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile action-tile--primary">
+      <span class="tile-icon" aria-hidden="true">
+        <span class="favicon-glyph ico-room"></span>
+      </span>
+      <span class="tile-body">
+        <span class="tile-title-row">
+          <strong class="tile-title">Ver habitaciones</strong>
+        </span>
+        <span class="tile-desc">Consultar disponibilidad y cargar unidades</span>
+      </span>
+    </button>
+  </div>
+</section>
+
+<section class="glass-card panel">
+  <div class="section-head">
+    <div>
+      <h2>Operaciones secundarias</h2>
+      <p class="subtitle">Ajustes de estadía, incidencias y consulta general.</p>
+    </div>
+  </div>
+
+  <div class="action-grid action-grid--secondary">
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--muted" aria-hidden="true">
+        <span class="favicon-glyph ico-cancel"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Cancelar reserva</strong>
+        <span class="tile-desc">Anular una reserva vigente</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--muted" aria-hidden="true">
+        <span class="favicon-glyph ico-interrupt"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Interrumpir estadía</strong>
+        <span class="tile-desc">Salida anticipada con recálculo</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--muted" aria-hidden="true">
+        <span class="favicon-glyph ico-cleaning"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Orden de limpieza</strong>
+        <span class="tile-desc">Solicitar repaso o limpieza profunda</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--muted" aria-hidden="true">
+        <span class="favicon-glyph ico-maintenance"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Orden de mantenimiento</strong>
+        <span class="tile-desc">Reportar falla técnica en habitación</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--muted" aria-hidden="true">
+        <span class="favicon-glyph ico-stock"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Actualizar ítem</strong>
+        <span class="tile-desc">Reponer stock de artículos y servicios</span>
+      </span>
+    </button>
+  </div>
+</section>
+
+<section class="glass-card panel">
+  <div class="section-head section-head--wrap">
+    <div>
+      <h2>Consultas y filtros</h2>
+      <p class="subtitle">Vista previa de listados operativos (sin conexión activa).</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Tipo de consulta">
+      <button
+        type="button"
+        role="tab"
+        class="chip-btn"
+        [class.is-active]="activeReportTab() === 'Reservas'"
+        (click)="setReportTab('Reservas')"
+      >
+        Reservas
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="chip-btn"
+        [class.is-active]="activeReportTab() === 'Cuentas'"
+        (click)="setReportTab('Cuentas')"
+      >
+        Cuentas
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="chip-btn"
+        [class.is-active]="activeReportTab() === 'Pagos'"
+        (click)="setReportTab('Pagos')"
+      >
+        Pagos
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="chip-btn"
+        [class.is-active]="activeReportTab() === 'Limpieza'"
+        (click)="setReportTab('Limpieza')"
+      >
+        Limpieza
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="chip-btn"
+        [class.is-active]="activeReportTab() === 'Mantenimiento'"
+        (click)="setReportTab('Mantenimiento')"
+      >
+        Mantenimiento
+      </button>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <label class="field">
+      <span>Estado</span>
+      <select disabled>
+        <option>Todos</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Habitación</span>
+      <input type="text" placeholder="Ej. 204" disabled />
+    </label>
+
+    <label class="field">
+      <span>Cliente</span>
+      <input type="text" placeholder="Nombre o DNI" disabled />
+    </label>
+
+    <label class="field">
+      <span>Desde</span>
+      <input type="date" disabled />
+    </label>
+
+    <label class="field">
+      <span>Hasta</span>
+      <input type="date" disabled />
+    </label>
+  </div>
+
+  <div class="empty-preview">
+    <strong>Listado operativo · {{ activeReportTab() }}</strong>
+    <span class="subtitle">
+      Filtrá por estado, habitación, cliente o rango de fechas cuando conectes el servicio.
+    </span>
+  </div>
+</section>
+
+<section class="glass-card panel panel--admin">
+  <div class="section-head">
+    <div>
+      <h2>Administración</h2>
+      <p class="subtitle">Gestión de unidades, reservas, personal, catálogo y finanzas.</p>
+    </div>
+    <div class="tabs" role="group" aria-label="Vista previa de rol">
+      <button
+        type="button"
+        class="chip-btn"
+        [class.is-active]="!isAdminView()"
+        (click)="setPreviewRole('STAFF')"
+      >
+        Staff
+      </button>
+      <button
+        type="button"
+        class="chip-btn"
+        [class.is-active]="isAdminView()"
+        (click)="setPreviewRole('ADMIN')"
+      >
+        Admin
+      </button>
+    </div>
+  </div>
+
+  <div class="action-grid action-grid--secondary">
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-room"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Habitaciones</strong>
+        <span class="tile-desc">Gestión de habitaciones y categorías</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-booking"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Reservas</strong>
+        <span class="tile-desc">Gestión integral de reservas</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile" routerLink="/staff-dashboard/employees">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-staff"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Empleados</strong>
+        <span class="tile-desc">Gestión del personal operativo</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile" routerLink="/staff-dashboard/users">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-users"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Usuarios</strong>
+        <span class="tile-desc">Gestión de cuentas de usuarios</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-stock"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Ítems</strong>
+        <span class="tile-desc">Gestión del catálogo de ítems</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-promo"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Promociones</strong>
+        <span class="tile-desc">Gestión de promociones y tarifas</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-account"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Cuentas</strong>
+        <span class="tile-desc">Gestión de cuentas y resúmenes</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-payment"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Pagos</strong>
+        <span class="tile-desc">Gestión de pagos registrados</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-maintenance"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Mantenimiento</strong>
+        <span class="tile-desc">Gestión de órdenes de mantenimiento</span>
+      </span>
+    </button>
+
+    <button type="button" class="action-tile">
+      <span class="tile-icon tile-icon--accent" aria-hidden="true">
+        <span class="favicon-glyph ico-cleaning"></span>
+      </span>
+      <span class="tile-body">
+        <strong class="tile-title">Limpieza</strong>
+        <span class="tile-desc">Gestión de órdenes de limpieza</span>
+      </span>
+    </button>
+  </div>
+</section>

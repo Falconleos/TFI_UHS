@@ -1,0 +1,100 @@
+<section class="glass-card panel user-create-panel">
+  <div class="section-head section-head--wrap">
+    <div>
+      <h2>Nuevo usuario</h2>
+      <p class="tile-desc">
+        Crea una cuenta sin cerrar ni reemplazar la sesión operativa actual.
+      </p>
+    </div>
+
+    <div class="topbar-actions">
+      <a routerLink="/staff-dashboard/users" class="btn btn-secondary">
+        Volver al listado
+      </a>
+    </div>
+  </div>
+
+  @if (createdUser(); as user) {
+    <div class="empty-preview user-create-success">
+      <strong>Usuario creado: {{ user.name }} {{ user.surname }} (&#64;{{ user.username }})</strong>
+      <span class="tile-desc">Tu sesión actual se mantiene activa.</span>
+      @if (avatarWarning(); as warning) {
+        <span class="tile-desc">{{ warning }}</span>
+      }
+    </div>
+  }
+
+  @if (errorMessage(); as error) {
+    <div class="empty-preview user-create-error">
+      <strong>{{ error }}</strong>
+    </div>
+  }
+
+  <form class="user-create-form" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-grid">
+      <label class="field">
+        <span>Usuario</span>
+        <input type="text" formControlName="username" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span>Contraseña</span>
+        <input type="password" formControlName="password" autocomplete="new-password" />
+      </label>
+
+      <label class="field">
+        <span>Nombre</span>
+        <input type="text" formControlName="name" />
+      </label>
+
+      <label class="field">
+        <span>Apellido</span>
+        <input type="text" formControlName="surname" />
+      </label>
+
+      <label class="field">
+        <span>DNI</span>
+        <input type="text" formControlName="dni" />
+      </label>
+
+      <label class="field">
+        <span>Fecha de nacimiento</span>
+        <input type="date" formControlName="birthDay" />
+      </label>
+
+      <label class="field">
+        <span>Email</span>
+        <input type="email" formControlName="email" />
+      </label>
+
+      <label class="field">
+        <span>Teléfono</span>
+        <input type="text" formControlName="phoneNumber" />
+      </label>
+
+      <label class="field">
+        <span>Género</span>
+        <input type="text" formControlName="gender" placeholder="Opcional" />
+      </label>
+
+      <label class="field">
+        <span>Dirección</span>
+        <input type="text" formControlName="address" placeholder="Opcional" />
+      </label>
+
+      <label class="field field--full">
+        <span>Foto de perfil (opcional)</span>
+        <input type="file" accept="image/*" (change)="onFileChange($event)" />
+      </label>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        {{ submitting() ? 'Guardando...' : 'Crear usuario' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="backToUsers()">
+        Cancelar
+      </button>
+    </div>
+  </form>
+</section>

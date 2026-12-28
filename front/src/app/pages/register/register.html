@@ -1,0 +1,111 @@
+<main class="page-shell auth-page">
+  <section class="glass-card auth-card">
+    <div class="auth-header">
+      <div>
+        <h1>Crear cuenta</h1>
+        <p class="subtitle">Registrate para gestionar reservas y tu perfil en el hotel.</p>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="toggleTheme()">
+        {{ isDarkTheme() ? 'Modo claro' : 'Modo oscuro' }}
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+      <div class="grid-2">
+        <label class="field">
+          <span>Nombre</span>
+          <input type="text" formControlName="name" placeholder="Leonel" />
+        </label>
+
+        <label class="field">
+          <span>Apellido</span>
+          <input type="text" formControlName="surname" placeholder="Soto" />
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>DNI</span>
+          <input type="text" formControlName="dni" placeholder="30123456" />
+        </label>
+
+        <label class="field">
+          <span>Fecha de nacimiento</span>
+          <input type="date" formControlName="birthDay" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Usuario</span>
+        <input type="text" formControlName="username" placeholder="leonel_mdp" />
+      </label>
+
+      <label class="field">
+        <span>Correo electrónico</span>
+        <input type="email" formControlName="email" placeholder="correo@ejemplo.com" />
+      </label>
+
+      <label class="field">
+        <span>Contraseña</span>
+        <input type="password" formControlName="password" placeholder="Mínimo 6 caracteres" />
+      </label>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Género (opcional)</span>
+          <input type="text" formControlName="gender" placeholder="Ej. Masculino" />
+        </label>
+
+        <label class="field">
+          <span>Teléfono (opcional)</span>
+          <input type="tel" formControlName="phoneNumber" placeholder="2235551234" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Dirección (opcional)</span>
+        <input type="text" formControlName="address" placeholder="Calle y altura" />
+      </label>
+
+      <label class="field">
+        <span>Foto de perfil (opcional · JPG, PNG o WEBP · máx. 2 MB)</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="onAvatarSelected($event)"
+          [disabled]="loading()"
+        />
+      </label>
+
+      @if (avatarPreviewUrl(); as preview) {
+        <div class="avatar-preview-row">
+          <img [src]="preview" alt="Vista previa de foto de perfil" class="avatar-thumb" />
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="clearAvatar()"
+            [disabled]="loading()"
+          >
+            Quitar foto
+          </button>
+        </div>
+      }
+
+      @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+        <p class="error">Ingresá un correo electrónico válido.</p>
+      }
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Creando cuenta...' : 'Registrarme' }}
+      </button>
+    </form>
+
+    <p class="footer-link">
+      ¿Ya tenés cuenta? <a routerLink="/login">Iniciar sesión</a>
+    </p>
+  </section>
+</main>

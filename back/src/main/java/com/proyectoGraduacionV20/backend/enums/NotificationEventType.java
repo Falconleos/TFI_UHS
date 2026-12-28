@@ -1,0 +1,14 @@
+package com.proyectoGraduacionV20.backend.enums;
+
+public enum NotificationEventType {
+    PASSWORD_CHANGED,
+    BOOKING_CREATED,
+    BOOKING_CANCELLED,
+    BOOKING_INTERRUPTED,
+    CREDIT_NOTE_ISSUED,
+    CREDIT_NOTE_PAID,
+    PAYMENT_APPROVED,
+    PAYMENT_REJECTED,
+    CHECK_IN_COMPLETED,
+    CHECK_OUT_COMPLETED
+}

@@ -1,0 +1,108 @@
+<section class="glass-card panel user-panel">
+  <div class="section-head section-head--wrap">
+    <div>
+      <h2>Usuarios</h2>
+      <p class="tile-desc">Listado con búsqueda por DNI, nombre, apellido o usuario.</p>
+    </div>
+
+    <div class="topbar-actions">
+      <a routerLink="/staff-dashboard/users/new" class="btn btn-primary">
+        Crear
+      </a>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <input
+      type="search"
+      [value]="searchTerm()"
+      (input)="onSearchChange($any($event.target).value)"
+      placeholder="Buscar por DNI, nombre, apellido o username..."
+      aria-label="Buscar usuario"
+    />
+  </div>
+
+  @if (loading()) {
+    <div class="empty-preview">
+      <strong>Cargando usuarios...</strong>
+      <span class="tile-desc">Consultando cuentas y miniaturas de perfil.</span>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="empty-preview user-error">
+      <strong>{{ errorMessage() }}</strong>
+      <span class="tile-desc">Revisá la conexión con el API o volvé a entrar a la sección.</span>
+    </div>
+  } @else if (pagedRows().length === 0) {
+    <div class="empty-preview">
+      <strong>No hay usuarios para mostrar</strong>
+      <span class="tile-desc">Probá cambiando el texto de búsqueda o limpiando el filtro.</span>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="user-table">
+        <thead>
+          <tr>
+            <th>Foto</th>
+            <th>Datos Personales</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of pagedRows(); track row.user.id) {
+            <tr>
+              <td>
+                @if (row.avatarUrl) {
+                  <img
+                    class="user-avatar"
+                    [src]="row.avatarUrl"
+                    [alt]="row.user.name + ' ' + row.user.surname"
+                  />
+                } @else {
+                  <span class="user-avatar user-avatar--initials">
+                    {{ (row.user.name.slice(0, 1) + row.user.surname.slice(0, 1)).toUpperCase() }}
+                  </span>
+                }
+              </td>
+              <td>
+                <div class="user-name-cell">
+                  <strong>{{ row.user.name }} {{ row.user.surname }}</strong>
+                  <span class="tile-desc">
+                    DNI: {{ row.user.dni ?? '-' }} · &#64;{{ row.user.username }}
+                  </span>
+                </div>
+              </td>
+              <td>{{ row.user.email }}</td>
+              <td>{{ row.user.phoneNumber ?? '-' }}</td>
+              <td>
+                <span class="tile-badge">
+                  {{ row.user.enabled === false ? 'Deshabilitado' : 'Activo' }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pagination-bar" aria-label="Paginación de usuarios">
+      <span class="tile-desc">
+        Páginas:
+      </span>
+
+      <div class="pagination-pages">
+        @for (page of pageNumbers(); track page) {
+          <button
+            type="button"
+            class="chip-btn"
+            [class.is-active]="page === currentPage()"
+            (click)="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        }
+      </div>
+    </nav>
+  }
+</section>

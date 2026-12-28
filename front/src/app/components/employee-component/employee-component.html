@@ -1,0 +1,122 @@
+<section class="glass-card panel employee-panel">
+  <div class="section-head section-head--wrap">
+    <div>
+      <h2>Empleados</h2>
+      <p class="tile-desc">Listado con búsqueda por DNI, nombre, apellido o usuario.</p>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-primary">
+        Crear
+      </button>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <input
+      type="search"
+      [value]="searchTerm()"
+      (input)="onSearchChange($any($event.target).value)"
+      placeholder="Buscar por DNI, nombre, apellido o username..."
+      aria-label="Buscar empleado"
+    />
+  </div>
+
+  @if (loading()) {
+    <div class="empty-preview">
+      <strong>Cargando empleados...</strong>
+      <span class="tile-desc">Consultando empleados, usuarios y miniaturas.</span>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="empty-preview employee-error">
+      <strong>{{ errorMessage() }}</strong>
+      <span class="tile-desc">Revisá la conexión con el API o volvé a entrar a la sección.</span>
+    </div>
+  } @else if (pagedRows().length === 0) {
+    <div class="empty-preview">
+      <strong>No hay empleados para mostrar</strong>
+      <span class="tile-desc">Probá cambiando el texto de búsqueda o limpiando el filtro.</span>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="employee-table">
+        <thead>
+          <tr>
+            <th>Foto</th>
+            <th>Datos Personales</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Roles</th>
+            <th>Turno</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of pagedRows(); track row.employee.id) {
+            <tr>
+              <td>
+                @if (row.avatarUrl) {
+                  <img
+                    class="employee-avatar"
+                    [src]="row.avatarUrl"
+                    [alt]="row.user ? row.user.name + ' ' + row.user.surname : 'Empleado'"
+                  />
+                } @else {
+                  <span class="employee-avatar employee-avatar--initials">
+                    {{
+                      row.user
+                        ? (row.user.name.slice(0, 1) + row.user.surname.slice(0, 1)).toUpperCase()
+                        : (row.employee.username ?? 'EM').slice(0, 2).toUpperCase()
+                    }}
+                  </span>
+                }
+              </td>
+              <td>
+                <div class="employee-name-cell">
+                  <strong>
+                    @if (row.user) {
+                      {{ row.user.name }} {{ row.user.surname }}
+                    } @else {
+                      {{ row.employee.username ?? 'Sin usuario' }}
+                    }
+                  </strong>
+                  <span class="tile-desc">
+                    DNI: {{ row.user?.dni ?? '-' }} · &#64;{{ row.employee.username ?? row.user?.username ?? '-' }}
+                  </span>
+                </div>
+              </td>
+              <td>{{ row.user?.email ?? '-' }}</td>
+              <td>{{ row.user?.phoneNumber ?? '-' }}</td>
+              <td>
+                <div class="roles-list">
+                  @for (role of row.employee.roles; track role) {
+                    <span class="tile-badge">{{ role }}</span>
+                  }
+                </div>
+              </td>
+              <td>{{ row.employee.shift }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pagination-bar" aria-label="Paginación de empleados">
+      <span class="tile-desc">
+        Páginas:
+      </span>
+
+      <div class="pagination-pages">
+        @for (page of pageNumbers(); track page) {
+          <button
+            type="button"
+            class="chip-btn"
+            [class.is-active]="page === currentPage()"
+            (click)="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        }
+      </div>
+    </nav>
+  }
+</section>

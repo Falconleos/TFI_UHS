@@ -1,0 +1,201 @@
+<main class="page-shell profile-page">
+  <div class="profile-container">
+    <header class="glass-card topbar">
+      <div>
+        <a routerLink="/" class="back-link">← Volver al inicio</a>
+        <h1>Mi perfil</h1>
+        @if (profile(); as user) {
+          <p class="subtitle">
+            &#64;{{ user.username }} · Alta: {{ user.createAt }}
+          </p>
+        }
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary" (click)="toggleTheme()">
+          {{ isDarkTheme() ? 'Modo claro' : 'Modo oscuro' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="logout()">Cerrar sesión</button>
+      </div>
+    </header>
+
+    @if (loadingProfile()) {
+      <section class="glass-card panel">
+        <p class="subtitle">Cargando datos del usuario...</p>
+      </section>
+    } @else {
+      <section class="glass-card panel avatar-panel">
+        <div class="avatar-row">
+          @if (avatarUrl(); as avatar) {
+            <img [src]="avatar" alt="Foto de perfil" class="avatar-preview" />
+          } @else {
+            <div class="avatar-fallback" aria-hidden="true">
+              {{ (profile()?.name?.[0] ?? 'U') + (profile()?.surname?.[0] ?? '') }}
+            </div>
+          }
+
+          <div class="avatar-meta">
+            <h2>Foto de perfil</h2>
+            <p class="subtitle">Formatos admitidos: JPG, PNG o WEBP · Máximo 2 MB.</p>
+
+            <div class="avatar-actions">
+              <label
+                class="btn btn-secondary avatar-upload-btn"
+                [class.btn-disabled]="uploadingAvatar()"
+                [attr.aria-disabled]="uploadingAvatar()"
+              >
+                <span>{{ uploadingAvatar() ? 'Subiendo...' : 'Cambiar foto' }}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  (change)="onAvatarSelected($event)"
+                  [disabled]="uploadingAvatar()"
+                  hidden
+                />
+              </label>
+            </div>
+
+            @if (avatarMessage()) {
+              <p class="notice">{{ avatarMessage() }}</p>
+            }
+
+            @if (avatarError()) {
+              <p class="error">{{ avatarError() }}</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <div class="grid-panels">
+        <section class="glass-card panel">
+          <h2>Datos personales</h2>
+          <p class="subtitle">El DNI se mantiene bloqueado por consistencia del legajo.</p>
+
+          <form [formGroup]="profileForm" (ngSubmit)="guardarPerfil()" class="stack-form">
+            <div class="grid-2">
+              <label class="field">
+                <span>Nombre</span>
+                <input type="text" formControlName="name" maxlength="80" />
+                @if (profileForm.controls.name.touched && profileForm.controls.name.invalid) {
+                  <small class="error">Ingresá un nombre entre 2 y 80 caracteres.</small>
+                }
+              </label>
+
+              <label class="field">
+                <span>Apellido</span>
+                <input type="text" formControlName="surname" maxlength="80" />
+                @if (profileForm.controls.surname.touched && profileForm.controls.surname.invalid) {
+                  <small class="error">Ingresá un apellido entre 2 y 80 caracteres.</small>
+                }
+              </label>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>DNI</span>
+                <input type="text" formControlName="dni" />
+              </label>
+
+              <label class="field">
+                <span>Fecha de nacimiento</span>
+                <input type="date" formControlName="birthDay" />
+                @if (profileForm.controls.birthDay.touched && profileForm.controls.birthDay.invalid) {
+                  <small class="error">Seleccioná una fecha de nacimiento válida.</small>
+                }
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Correo electrónico</span>
+              <input type="email" formControlName="email" maxlength="120" />
+              @if (profileForm.controls.email.touched && profileForm.controls.email.invalid) {
+                <small class="error">Ingresá un correo electrónico válido (máx. 120).</small>
+              }
+            </label>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Género (opcional)</span>
+                <input type="text" formControlName="gender" maxlength="20" />
+                @if (profileForm.controls.gender.touched && profileForm.controls.gender.hasError('maxlength')) {
+                  <small class="error">Máximo 20 caracteres.</small>
+                }
+              </label>
+
+              <label class="field">
+                <span>Teléfono (opcional)</span>
+                <input type="tel" formControlName="phoneNumber" maxlength="25" />
+                @if (profileForm.controls.phoneNumber.touched && profileForm.controls.phoneNumber.invalid) {
+                  <small class="error">Usá entre 6 y 25 caracteres válidos para teléfono.</small>
+                }
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Dirección (opcional)</span>
+              <input type="text" formControlName="address" maxlength="160" />
+              @if (profileForm.controls.address.touched && profileForm.controls.address.hasError('maxlength')) {
+                <small class="error">Máximo 160 caracteres.</small>
+              }
+            </label>
+
+            @if (profileMessage()) {
+              <p class="notice">{{ profileMessage() }}</p>
+            }
+
+            @if (profileError()) {
+              <p class="error">{{ profileError() }}</p>
+            }
+
+            <button type="submit" class="btn btn-primary" [disabled]="savingProfile()">
+              {{ savingProfile() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </form>
+        </section>
+
+        <section class="glass-card panel">
+          <h2>Seguridad y contraseña</h2>
+          <p class="subtitle">Actualizá tu clave sin cerrar la sesión actual (mín. 6 caracteres).</p>
+
+          <form [formGroup]="passwordForm" (ngSubmit)="cambiarPassword()" class="stack-form">
+            <label class="field">
+              <span>Contraseña actual</span>
+              <input type="password" formControlName="currentPassword" autocomplete="current-password" />
+            </label>
+
+            <label class="field">
+              <span>Nueva contraseña</span>
+              <input
+                type="password"
+                formControlName="newPassword"
+                autocomplete="new-password"
+                minlength="6"
+                maxlength="100"
+              />
+              @if (profileForm && passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.hasError('minlength')) {
+                <small class="error">Debe tener al menos 6 caracteres.</small>
+              }
+            </label>
+
+            <label class="field">
+              <span>Confirmar nueva contraseña</span>
+              <input type="password" formControlName="confirmPassword" autocomplete="new-password" />
+            </label>
+
+            @if (passwordMessage()) {
+              <p class="notice">{{ passwordMessage() }}</p>
+            }
+
+            @if (passwordError()) {
+              <p class="error">{{ passwordError() }}</p>
+            }
+
+            <button type="submit" class="btn btn-secondary" [disabled]="savingPassword()">
+              {{ savingPassword() ? 'Actualizando...' : 'Cambiar contraseña' }}
+            </button>
+          </form>
+        </section>
+      </div>
+    }
+  </div>
+</main>

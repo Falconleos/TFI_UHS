@@ -1,0 +1,100 @@
+<main class="page-shell landing">
+  <header class="glass-card landing-navbar" aria-label="Barra de navegación principal">
+    <a routerLink="/" class="brand-mark">
+      <span class="brand-icon" aria-hidden="true">U</span>
+      <span class="brand-text">
+        <span class="brand-name">Ultimate Hotel</span>
+        <span class="brand-sub">Software</span>
+      </span>
+    </a>
+
+    <nav class="navbar-actions">
+      @if (isAuthenticated()) {
+        <a
+          routerLink="/user-data"
+          class="user-chip"
+          aria-label="Ir a mi perfil de usuario"
+          title="Ver mi perfil"
+        >
+          @if (avatarUrl()) {
+            <img
+              class="navbar-avatar"
+              [src]="avatarUrl()!"
+              [alt]="'Foto de perfil de ' + (currentUser()?.username ?? 'usuario')"
+            />
+          } @else {
+            <span class="navbar-avatar navbar-avatar--initials">
+              {{ userInitials() }}
+            </span>
+          }
+
+          <span class="user-meta">
+            <span class="welcome-label">Bienvenido</span>
+            <strong class="welcome-username">{{ currentUser()?.username }}</strong>
+          </span>
+        </a>
+
+        <span class="nav-divider" aria-hidden="true"></span>
+
+        <button type="button" class="btn btn-secondary nav-btn" (click)="logout()">
+          Cerrar sesión
+        </button>
+      } @else {
+        <a routerLink="/login" class="btn btn-ghost nav-btn">Iniciar sesión</a>
+        <a routerLink="/register" class="btn btn-primary nav-btn">Crear cuenta</a>
+      }
+
+      <button
+        type="button"
+        class="theme-toggle"
+        (click)="toggleTheme()"
+        [attr.aria-label]="isDarkTheme() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        [title]="isDarkTheme() ? 'Modo claro' : 'Modo oscuro'"
+      >
+        @if (isDarkTheme()) {
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        }
+      </button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <span class="badge">Ultimate Hotel Software</span>
+    <h1>Gestión hotelera clara, rápida y centralizada</h1>
+    <p class="subtitle">
+      Reservá habitaciones, coordiná el check-in y seguí el estado de cada cuenta desde un solo lugar.
+    </p>
+
+    <div class="actions">
+      @if (isAuthenticated()) {
+        <a routerLink="/user-data" class="btn btn-primary">Ir a mi perfil</a>
+      } @else {
+        <a routerLink="/register" class="btn btn-primary">Empezar ahora</a>
+      }
+    </div>
+  </section>
+
+  <section class="highlights">
+    <article class="glass-card card">
+      <h2>Check-in ágil</h2>
+      <p>Flujo pensado tanto para autoservicio como para asistencia tradicional en recepción.</p>
+    </article>
+
+    <article class="glass-card card">
+      <h2>Cuentas y consumos</h2>
+      <p>Resumen unificado de cargos, pedidos a la habitación y registros de pago internos.</p>
+    </article>
+
+    <article class="glass-card card">
+      <h2>Sesión protegida</h2>
+      <p>Autenticación con cookies HttpOnly y renovación automática de tokens en segundo plano.</p>
+    </article>
+  </section>
+</main>

@@ -1,0 +1,442 @@
+﻿Requerimientos api
+
+USUARIOS y EMPLEADOS
+
+usuario tienen set de roles por defecto GUEST
+
+empleados tienen set de roles también, cuando se crea un empleado con sus roles, anidan a un usuario determinado y le transfiere sus roles
+
+las eliminaciones de usuarios y empleados son lógicas
+
+si se desactiva un usuario automáticamente se desactiva su empleado
+
+si se desactiva un empleado al usuario se le quitan los roles correspondientes de su empleado
+
+si se vuelve a activar su empleado al usuario se le vuelven a agregar los roles de su empleado
+
+a un empleado se le pueden agregar o quitar roles, que automáticamente impactan en su usuario.
+
+HABITACIONES y TIPO de HABITACIONES
+Habitaciones: tienen un número y un tipo de habitación asociado, con eliminación lógica.
+
+Tipos de habitación: tienen nombre, cantidad de pax, precio y descripción, también con eliminación lógica, y se actualizan mediante un método update.
+
+Prevención de duplicados inactivos: si se intenta crear una habitación (mismo número) o un tipo de habitación
+(mismo nombre) ya existente en estado inactivo, no se crea uno nuevo; se informa que existe inactivo y se consulta si se desea reactivar.
+
+Desactivación con reservas:
+
+Sin reservas activas ni pendientes → se desactiva normalmente.
+
+Con reservas activas o pendientes → se avisa y se aplica/ofrece un flujo o método para transferir esas reservas a
+otra habitación similar disponible en ese rango de fechas (manteniendo los valores congelados de cada reserva).
+
+Sin posibilidad de transferencia o sin habitación similar disponible → no se permite desactivar.
+
+Reservas pasadas o canceladas → no bloquean ni invalidan la desactivación.
+
+RESERVAS
+
+Datos base: toda reserva requiere cantidad de pasajeros (guestCount), fecha de inicio (checkIn) y fecha de fin (checkOut).
+
+Trazabilidad: se registra quién creó la reserva (userBookingEntity), fecha de creación (createdAt) y estado activo (active = true).
+
+Reserva con usuario: nace con userEntity vinculado (autoservicio, huésped presente o con seña) para habilitar luego su cuenta.
+
+Reserva telefónica: toma solo nombre, apellido y teléfono, y nace con userEntity = null.
+
+Vinculación para seña: una reserva telefónica pendiente o confirmada exige registrar y vincular un usuario antes de imputar un pago.
+
+cambiar el estado de una reserva pendiente a confirmada no tiene mas beneficios que cambiar su estado solo sirve a modo de visualizar 
+(ajeno al programa si el recepcionista llamo al cliente para confirmar)
+
+Vinculación en check-in: si una reserva telefónica llega sin usuario al ingreso, se asigna un userEntity en ese momento.
+
+Snapshot de datos: se congelan guestCount, totalPrice y roomTypeDescriptionSnapshot al momento de reservar.
+
+Integridad histórica: cambios futuros en RoomTypeEntity aplican solo a reservas nuevas y no alteran las existentes.
+
+Estados activos: PENDING, CONFIRMED y CHECKED_IN bloquean o exigen transferencia de la habitación a una con la misma cantidad de pax al dar de baja una habitación o tipo.
+
+Estados cerrados o inactivo: CONCLUDED, NO_SHOW, CANCELLED e INTERRUPTED no bloquean bajas lógicas de habitaciones o tipo de habitaciones.
+
+Elegibilidad por estado: se puede reservar una habitación activa si no tiene solapamiento de fechas y no está en MAINTENANCE.
+
+Limpieza indistinta: el estado CLEANING no impide tomar reservas.
+
+Mantenimiento en curso: pasar una habitación a MAINTENANCE no afecta reservas ni estadías vigentes; solo bloquea nuevas reservas.
+
+Baja con transferencia: al desactivar una habitación o tipo con reservas activas, se deben transferir a otra similar disponible conservando sus snapshots.
+
+Bloqueo de baja: si no hay habitación similar disponible para transferir, no se permite desactivar la habitación o el tipo de habitacion.
+
+Cancelaciones: el estado pasa a CANCELLED cuando la reserva esta pending o confirmed.
+
+interrupted: el estado pasa a interrupted si la reserva esta en estado checked_in.
+
+BookingCancellationEntity
+
+tiene anidadad la reserva
+tiene un userentity de que usuario la ejecuto
+un motivo
+un booleano que indica si se genero una nota de crédito
+un snapshot del monto de la nota de crédito q se genero
+una fecha de cancelación
+un id
+
+ItemEntity
+Datos base: requiere descripción, precio unitario mayor a cero y stock/cantidad mínima.
+
+Tipo de ítem: distingue entre producto físico y servicio mediante isService (con valor por defecto).
+
+Borrado lógico: usa active para ocultar o desactivar ítems sin romper consumos históricos.
+
+Control de stock: las cargas de consumo deben validar disponibilidad si el ítem no es un servicio.
+
+Integridad histórica: al asignar un ítem a una atención, su precio unitario se congela como snapshot.
+
+RoomAttentionEntity
+Vinculación: asocia un ítem, cantidad, precio snapshot, reserva y empleado que lo cargó.
+
+Borrado lógico: usa active para desactivar cargas erróneas sin borrar auditoría.
+
+Exclusión en cuenta: al desactivarse (active = false), deja de sumar en el total de consumos de la cuenta.
+
+Entrega: registra con delivered si el ítem o servicio fue efectivamente entregado.
+
+Cálculo de subtotal: cada registro calcula su subtotal desde cantidad por precio unitario snapshot.
+
+PaymentEntity
+Anidación obligatoria: pertenece a una única AccountEntity dentro de su lista de pagos.
+
+Monto y medio: registra importe positivo, fecha, método de pago y comprobante opcional.
+
+Trazabilidad interna: guarda el usuario que cargó el pago (opcional si entra por webhook).
+
+Auditoría de pagador: conserva DNI, teléfono y nombre del pagador, independientes del huésped de la reserva.
+
+Idempotencia externa: reserva campos nullable para externalPaymentId, externalReference y externalStatus de Mercado Pago / Mercado Libre.
+
+Inmutabilidad operativa: los pagos no se pisan en silencio; correcciones o devoluciones se reflejan con nuevos registros o notas.
+
+AccountEntity
+Relación 1 a 1 con reserva: anida una sola BookingEntity y una lista de PaymentEntity.
+
+Creación coordinada: se crea vía endpoint tras generar la reserva, según si el frente detecta usuario vinculado o no.
+
+Estados de cuenta: transita entre OPEN, PAID, CANCELLED y REFUNDED (nota de crédito).
+
+Base y consumos: conserva tarifa por noche, monto base y sumatoria de RoomAttentionEntity activas.
+
+Ajustes manuales: permite agregar o quitar recargos/descuentos manuales (porcentaje y/o monto) sin perder el base.
+
+Promoción congelada: aplica un descuento promocional si corresponde y guarda el monto aplicado como snapshot.
+
+Saldos y pago: expone total pagado, saldo pendiente y bandera isPaid coherentes con los movimientos.
+
+Cierre y cancelación: coordina con cancelaciones y notas de crédito disparadas desde el frente.
+
+PlanEntity
+Vigencia temporal: aplica solo si el rango de fechas de la reserva intersecta el período activo de la promoción.
+
+Alcance por habitación: restringe la aplicación a habitaciones específicas (o tipos) asociadas a la regla.
+
+Estado de vigencia: requiere active = true para evaluarse en cuentas nuevas o recálculos habilitados.
+
+Valor de beneficio: define porcentaje o monto fijo de descuento con criterios claros de tope.
+
+Snapshot en cuenta: el descuento calculado se congela en la cuenta para no recalcularse si la promo vence o cambia.
+
+Prioridad y acumulación: se permite un solo PlanEntity por cuenta, el que mayor beneficio tiene
+
+
+Cascada de roles en empleados: los roles se gestionan sobre el userEntity vinculado según la lista propia del employee (desactivar o quitar un rol impacta en ese usuario sin bloquear a otros empleados que compartan el mismo rol).
+
+Transferencia al desactivar tipo: se intenta reasignar todas las reservas en PENDING, CONFIRMED o CHECKED_IN hacia habitaciones de otro tipo con la misma capacidad (pax) y disponibilidad; si alguna no entra, se lanza excepción y no se desactiva el tipo.
+
+Check-in de reserva telefónica: el ingreso es presencial (escaneo de QR / consulta de reserva); si userEntity es nulo, se busca uno existente o se crea uno nuevo y se vincula antes de completar el check-in.
+
+Validación de transiciones: CANCELLED solo se permite desde PENDING o CONFIRMED (sino excepción); INTERRUPTED solo desde CHECKED_IN (sino excepción).
+
+Devolución de stock en atenciones: desactivar (active = false) una RoomAttentionEntity de producto físico (isService == false) reintegra su cantidad al stock del ItemEntity y la excluye de servicesTotal.
+
+Sincronía de nota de crédito: cada acción (cancelación, emisión de nota de crédito, cambio de estado de cuenta a REFUNDED) vive en su propio endpoint orquestado desde el front, dejando el registro de auditoría en BookingCancellationEntity alineado con el flujo.
+
+Cuenta sin usuario en reserva: crear AccountEntity exige booking.userEntity != null; si es nulo, se lanza excepción.
+
+Base de ajustes manuales: los ajustes manuales operan sobre baseAmount (como snapshot congelado), separados de servicesTotal y del descuento de PlanEntity.
+
+Empates en PlanEntity: ante igualdad del mayor beneficio aplicable, gana el plan con createdAt más reciente.
+
+Recálculo tras pagos: mientras la reserva esté en CHECKED_IN, se pueden sumar consumos o ajustes manuales; al recalcular, remainingAmount e isPaid se actualizan (y si vuelve a haber saldo pendiente, isPaid pasa a false y la cuenta vuelve a reflejarlo).
+
+Reapertura automática de cuenta: si una cuenta estaba en PAID y, mientras la reserva sigue en CHECKED_IN, se agrega un consumo (RoomAttentionEntity) o un ajuste manual que deja saldo pendiente mayor a cero, remainingAmount se actualiza, isPaid pasa a false y el AccountState vuelve automáticamente a OPEN.
+
+Requerimientos API — Sistema de Gestión Hotelera
+Usuarios y Empleados
+Rol base: los usuarios tienen un conjunto de roles por defecto con GUEST.
+
+Roles de empleado: los empleados tienen su propio conjunto de roles; al crearse, se anidan a un usuario determinado y le transfieren sus roles.
+
+Borrado lógico: las eliminaciones de usuarios y empleados son lógicas.
+
+Cascada usuario → empleado: si se desactiva un usuario, se desactiva automáticamente su empleado asociado.
+
+Cascada empleado → usuario (baja/alta): si se desactiva un empleado, se quitan de su userEntity los roles correspondientes a la lista de ese empleado; al reactivarlo, se le reasignan.
+
+Edición de roles: agregar o quitar roles a un empleado impacta automáticamente en su usuario vinculado.
+
+Independencia entre empleados: si dos o más empleados comparten un rol, desactivar o quitar el rol a uno no bloquea ni afecta el acceso de los demás.
+
+Habitaciones y Tipos de Habitación
+Habitaciones: tienen número y tipo de habitación asociado, con eliminación lógica.
+
+Tipos de habitación: tienen nombre, capacidad (pax), precio y descripción, con eliminación lógica y actualización mediante método update.
+
+Prevención de duplicados inactivos: al crear una habitación (mismo número) o tipo (mismo nombre) que ya existe inactivo, no se crea uno nuevo; se informa su existencia inactiva y se consulta si se desea reactivar.
+
+Criterio de habitación similar: equivale estrictamente a misma capacidad (pax).
+
+Desactivación de habitación:
+
+Sin reservas en PENDING, CONFIRMED o CHECKED_IN → se desactiva normalmente.
+
+Con reservas en esos estados → se informa y se aplica/ofrece transferencia a otra habitación similar disponible en ese rango de fechas, conservando snapshots.
+
+Sin transferencia posible → se bloquea la desactivación.
+
+Reservas pasadas, CONCLUDED, NO_SHOW, CANCELLED o INTERRUPTED → no bloquean la baja.
+
+Desactivación de tipo de habitación: intenta reasignar automáticamente todas las reservas en PENDING, CONFIRMED o CHECKED_IN a habitaciones de otro tipo con la misma pax y disponibilidad; si alguna no entra, lanza excepción y cancela la desactivación.
+
+Concurrencia: las transferencias masivas al desactivar habitaciones/tipos corren en transacción con control de concurrencia (pessimistic lock o @Version).
+
+Reservas
+Datos base: requieren guestCount, checkIn y checkOut.
+
+Trazabilidad: registran userBookingEntity, createdAt, active = true y generan qrBooking al crearse (incluidas las telefónicas, para envío por WhatsApp Web).
+
+Reserva con usuario: nace con userEntity vinculado (autoservicio, huésped presente o con seña) para habilitar su cuenta.
+
+Reserva telefónica: toma solo nombre, apellido y teléfono; nace con userEntity = null.
+
+Vinculación para seña: una reserva telefónica en PENDING o CONFIRMED exige registrar y vincular un usuario antes de imputar un pago.
+
+Confirmación manual: pasar de PENDING a CONFIRMED solo actualiza el estado visual (refleja confirmación externa por llamada).
+
+Check-in presencial: se valida mediante escaneo de QR/consulta; si userEntity es null, se busca un usuario existente o se crea uno nuevo y se vincula antes de completar el ingreso.
+
+Snapshots e integridad: se congelan guestCount, totalPrice y roomTypeDescriptionSnapshot; cambios futuros en RoomTypeEntity solo aplican a reservas nuevas.
+
+Elegibilidad por estado de habitación: se puede reservar una habitación activa sin solapamiento de fechas si no está en MAINTENANCE.
+
+Limpieza y mantenimiento: CLEANING no impide reservar; pasar a MAINTENANCE no corta reservas/estadías vigentes y solo bloquea futuras.
+
+Transiciones válidas:
+
+CANCELLED: solo desde PENDING o CONFIRMED (sino excepción).
+
+INTERRUPTED: solo desde CHECKED_IN (sino excepción).
+
+BookingCancellationEntity
+Campos: id, booking (anidada), userEntity (quien ejecutó la cancelación, nullable para procesos automáticos), reason, creditNoteGenerated (booleano), creditNoteAmountSnapshot y cancellationDate.
+
+Orquestación: cancelación, emisión de nota de crédito y cambio de cuenta a REFUNDED se ejecutan en endpoints independientes coordinados desde el front, manteniendo coherente la auditoría.
+
+ItemEntity
+Datos base: descripción, precio unitario mayor a cero y stock/cantidad mínima.
+
+Clasificación: distingue producto físico vs. servicio mediante isService (con valor por defecto).
+
+Borrado lógico: usa active para ocultar/desactivar sin romper historial.
+
+Stock y concurrencia: cargas de consumo validan disponibilidad si isService == false; descuentos y reintegros operan bajo transacción con control de concurrencia.
+
+Snapshot: al asociarse a una atención, se congela su precio unitario.
+
+RoomAttentionEntity
+Vinculación: asocia ítem, cantidad, precio snapshot, reserva y empleado que cargó.
+
+Borrado lógico: usa active para desactivar cargas erróneas conservando auditoría.
+
+Reintegro de stock: desactivar (active = false) un producto físico (isService == false) devuelve su cantidad al stock del ItemEntity.
+
+Impacto en cuenta: al desactivarse, deja de sumar en servicesTotal.
+
+Entrega y cálculo: registra delivered y calcula subtotal como quantity * unitPriceSnapshot.
+
+PaymentEntity
+Anidación obligatoria: pertenece a una única AccountEntity dentro de su lista de pagos.
+
+Monto y medio: importe positivo, fecha, método de pago y comprobante opcional.
+
+Estados: PENDING, APPROVED, REJECTED, REFUNDED; solo los APPROVED suman a paidAmount.
+
+Trazabilidad interna: usuario que registró el pago (opcional si entra por webhook).
+
+Auditoría del pagador: DNI, teléfono y nombre del pagador independientes del huésped de la reserva.
+
+Integración externa: campos nullable para externalPaymentId, externalReference y externalStatus (Mercado Pago / Mercado Libre).
+
+Inmutabilidad: no se pisan pagos en silencio; correcciones o devoluciones se registran con nuevos movimientos o notas.
+
+AccountEntity
+Relación: 1 a 1 con BookingEntity (exige booking.userEntity != null, sino excepción) y lista de PaymentEntity.
+
+Creación: vía endpoint tras crear la reserva, según si el front detecta usuario vinculado.
+
+Estados: OPEN, PAID, CANCELLED, REFUNDED.
+
+Composición y snapshots: tarifa por noche, baseAmount, servicesTotal (solo RoomAttentionEntity activas) y descuento congelado de PlanEntity.
+
+Ajustes manuales: lista/colección de recargos o descuentos manuales (ej. IVA, menores) aplicada sobre baseAmount como snapshot, separada de servicesTotal y PlanEntity.
+
+Saldos y reapertura: paidAmount, remainingAmount e isPaid coherentes; si la reserva está en CHECKED_IN y un nuevo consumo o ajuste deja saldo mayor a cero, remainingAmount e isPaid se recalculan y la cuenta vuelve automáticamente a OPEN.
+
+Estadía interrumpida (INTERRUPTED): exige el pago total de la estadía por uso del hotel y no genera nota de crédito.
+
+PlanEntity
+Vigencia temporal: aplica si el rango de fechas de la reserva intersecta el período activo del plan.
+
+Alcance: restringido a habitaciones o tipos asociados.
+
+Estado: requiere active = true para evaluarse.
+
+Beneficio: porcentaje o monto fijo con criterios de tope; el descuento se congela como snapshot en la cuenta.
+
+Selección y desempate: un solo PlanEntity por cuenta (el de mayor beneficio); ante empate, gana el de createdAt más reciente.
+Requerimientos API — Sistema de Gestión Hotelera
+1. Usuarios y Empleados
+Rol base: los usuarios tienen un conjunto de roles por defecto con GUEST.
+
+Roles de empleado: los empleados tienen su propio conjunto de roles; al crearse, se anidan a un usuario determinado y le transfieren sus roles.
+
+Borrado lógico: las eliminaciones de usuarios y empleados son lógicas (active = false).
+
+Cascada usuario → empleado: si se desactiva un usuario, se desactiva automáticamente su empleado asociado.
+
+Cascada empleado → usuario (baja/alta): al desactivar un empleado se quitan de su UserEntity los roles correspondientes a ese empleado; al reactivarlo, se le reasignan.
+
+Edición de roles: agregar o quitar roles a un empleado impacta automáticamente en su UserEntity vinculado.
+
+Independencia entre empleados: si dos o más empleados comparten un rol, desactivar o quitar el rol a uno no bloquea ni afecta el acceso de los demás.
+
+2. Habitaciones y Tipos de Habitación
+Habitaciones: número y tipo de habitación asociado (RoomTypeEntity), con eliminación lógica.
+
+Tipos de habitación: nombre, capacidad (pax), precio y descripción, con eliminación lógica y actualización mediante método update.
+
+Prevención de duplicados inactivos: al crear una habitación (mismo número) o un tipo (mismo nombre) que ya existe inactivo, no se crea uno nuevo; se informa su existencia inactiva y se consulta si se desea reactivar.
+
+Criterio de habitación similar: equivale estrictamente a la misma capacidad (pax).
+
+Desactivación de habitación:
+
+Sin reservas en PENDING, CONFIRMED o CHECKED_IN → se desactiva normalmente.
+
+Con reservas en esos estados → se informa y se aplica/ofrece transferencia a otra habitación similar disponible en ese rango de fechas, conservando snapshots.
+
+Sin transferencia posible → se bloquea la desactivación.
+
+Reservas pasadas, CONCLUDED, NO_SHOW, CANCELLED o INTERRUPTED → no bloquean la baja.
+
+Desactivación de tipo de habitación: intenta reasignar automáticamente todas las reservas en PENDING, CONFIRMED o CHECKED_IN hacia habitaciones de otro tipo con la misma pax y disponibilidad; si alguna no entra, lanza excepción y cancela la desactivación.
+
+Concurrencia: las transferencias masivas al desactivar habitaciones o tipos corren en transacción con control de concurrencia (lock pesimista o @Version).
+
+3. Reservas
+Datos base: requieren guestCount, checkIn y checkOut.
+
+Trazabilidad: registran userBookingEntity, createdAt, active = true y generan qrBooking al crearse (incluidas las telefónicas, para envío por WhatsApp Web).
+
+Reserva con usuario: nace con userEntity vinculado (autoservicio, huésped presente o con seña) para habilitar su cuenta.
+
+Reserva telefónica: toma solo nombre, apellido y teléfono; nace con userEntity = null.
+
+Vinculación para seña: una reserva telefónica en PENDING o CONFIRMED exige registrar y vincular un usuario antes de imputar un pago.
+
+Confirmación manual: pasar de PENDING a CONFIRMED solo actualiza el estado visual (refleja confirmación externa por llamada).
+
+Check-in presencial: se valida mediante escaneo de QR/consulta; si userEntity es null, se busca un usuario existente o se crea uno nuevo y se vincula antes de completar el ingreso.
+
+Snapshots e integridad: se congelan guestCount, totalPrice y roomTypeDescriptionSnapshot; cambios futuros en RoomTypeEntity solo aplican a reservas nuevas.
+
+Elegibilidad por estado de habitación: se puede reservar una habitación activa sin solapamiento de fechas si no está en TOMAINTENANCE.
+
+Limpieza y mantenimiento: TOCLEAN no impide reservar; pasar a TOMAINTENANCE no corta reservas/estadías vigentes y solo bloquea futuras.
+
+Transiciones válidas:
+
+CANCELLED: solo desde PENDING o CONFIRMED (sino excepción).
+
+INTERRUPTED: solo desde CHECKED_IN (sino excepción).
+
+4. Cancelaciones y Notas de Crédito
+BookingCancellationEntity: id, booking (anidada), userEntity (quien ejecutó la cancelación, nullable para procesos automáticos), reason, creditNoteGenerated (booleano), creditNoteAmountSnapshot y cancellationDate.
+
+CreditNoteEntity: relación 1 a 1 con AccountEntity (unique = true, LAZY), amount, reason, issuedAt (inmutable), paid (default false) y issuedByUser (nullable).
+
+Orquestación: cancelación, emisión de nota de crédito y cambio de cuenta a REFUNDED viven en endpoints independientes coordinados desde el front, manteniendo coherente la auditoría.
+
+5. Ítems y Atenciones en Habitación
+ItemEntity: descripción, precio unitario mayor a cero, stock/cantidad mínima, isService (producto físico vs. servicio) y borrado lógico (active).
+
+Stock y concurrencia: cargas de consumo validan disponibilidad si isService == false; descuentos y reintegros operan bajo transacción con control de concurrencia; el precio unitario se congela como snapshot.
+
+RoomAttentionEntity: asocia ítem, cantidad, precio snapshot, reserva y empleado que cargó; registra delivered, subtotal (quantity * unitPriceSnapshot) y borrado lógico (active).
+
+Reintegro y exclusión: desactivar (active = false) una atención de producto físico (isService == false) reintegra stock al ItemEntity y la excluye de servicesTotal.
+
+6. Pagos y Cuenta Corriente
+PaymentEntity: pertenece a una única AccountEntity dentro de su lista de pagos; registra importe positivo, fecha, método de pago y comprobante opcional.
+
+Estados: PENDING, APPROVED, REJECTED, REFUNDED; solo los APPROVED suman a paidAmount.
+
+Auditoría e idempotencia: guarda usuario interno (opcional en webhooks), datos del pagador (DNI, teléfono, nombre independientes del huésped) y campos nullable para integración externa (externalPaymentId, externalReference, externalStatus). Inmutabilidad: no se pisan pagos en silencio.
+
+AccountEntity: relación 1 a 1 con BookingEntity (exige booking.userEntity != null, sino excepción) y lista de PaymentEntity; se crea vía endpoint tras la reserva si hay usuario vinculado.
+
+Estados de cuenta: OPEN, PAID, CANCELLED, REFUNDED.
+
+Composición y snapshots: nightlyRate, baseAmount, servicesTotal (solo RoomAttentionEntity activas), appliedPlan y planDiscountSnapshot.
+
+Ajustes manuales: recargos o descuentos manuales (porcentaje y/o monto, ej. IVA o menores) aplicados sobre baseAmount como snapshot, separados de servicesTotal y PlanEntity.
+
+Saldos y reapertura: paidAmount, remainingAmount e isPaid coherentes; si la cuenta estaba en PAID y, mientras la reserva sigue en CHECKED_IN, entra un consumo o ajuste que deja saldo mayor a cero, remainingAmount e isPaid se recalculan y la cuenta vuelve automáticamente a OPEN.
+
+Estadía interrumpida (INTERRUPTED): exige el pago total de la estadía por uso del hotel y no genera nota de crédito.
+
+7. Promociones (PlanEntity)
+Vigencia temporal: aplica si el rango de fechas de la reserva intersecta [validFrom, validTo].
+
+Alcance y estado: restringido a roomType o room asociados (si corresponde) y requiere active = true.
+
+Beneficio y snapshot: PERCENTAGE o FIXED_AMOUNT con maxDiscountCap opcional; el descuento se congela en AccountEntity.planDiscountSnapshot.
+
+Selección y desempate: un solo PlanEntity por cuenta (el de mayor beneficio); ante empate, gana el de createdAt más reciente.
+
+Presentación en front: soporta imagen promocional (byte[] + imageContentType) para cards/carrusel, evitando devolver el binario pesado en listados generales.
+
+8. Reseñas / Comentarios (CommentEntity)
+Datos base: content (hasta 500 caracteres), rating (1 a 5) y userEntity (LAZY, optional = false).
+
+Moderación y auditoría: showable (default false para publicación), active (borrado lógico), createdAt (inmutable) y updatedAt.
+
+9. Trazabilidad de Limpieza y Mantenimiento
+RoomState: AVAILABLE, OCCUPIED, TOMAINTENANCE, TOCLEAN.
+
+CleaningOrderEntity: scheduledDate, room (valida RoomState.TOCLEAN al crear), createdByUser, assignedCleaner, completedByUser, status (CleaningOrderStatus: PENDING, IN_PROGRESS, COMPLETED, CANCELLED), completed, startedAt, completedAt, findingsObservation, requiresMaintenance, imagen opcional (evidenceImage + evidenceImageContentType) y active.
+
+MaintenanceOrderEntity: scheduledDate, room, originCleaningOrder (nullable), createdByUser, assignedTechnician, completedByUser, issueTitle, workObservation, priority (MaintenancePriority: LOW, MEDIUM, HIGH, CRITICAL), status (MaintenanceOrderStatus), resolved, requiresCleaningAfter, repairCost, startedAt, resolvedAt, imagen opcional y active.
+
+Separación de responsabilidades: las entidades no mutan RoomState ni ejecutan transferencias; esa coordinación vive en los servicios.
+
+10. Notificación y Confirmación por Correo (Alcance Acotado)
+Caso único: confirmar y notificar por email exclusivamente la reserva autogestionada por el huésped desde la app (userEntity != null).
+
+Exclusiones: reservas telefónicas sin usuario (van por WhatsApp Web con qrBooking), pagos, cancelaciones, notas de crédito y cambios de contraseña quedan fuera de este módulo.
+
+Transporte y resiliencia: envío asíncrono (@Async) disparado tras el commit (AFTER_COMMIT), con MimeMessage para soportar el QR de la reserva como imagen opcional (qrImageBase64).
+
+Contratos: BookingConfirmationEmailRequestDTO, BookingConfirmationEmailResponseDTO y enum EmailDeliveryStatus (SENT, FAILED, SKIPPED_NO_USER).
+

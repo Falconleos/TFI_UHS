@@ -1,0 +1,49 @@
+<main class="page-shell staff-page">
+  <div class="staff-container">
+    <header class="glass-card topbar">
+      <div>
+        <a routerLink="/" class="back-link">← Volver al inicio</a>
+        <h1>Panel operativo</h1>
+        <p class="subtitle">
+          @if (currentUser(); as user) {
+            Hola, {{ user.name }} · &#64;{{ user.username }}
+          } @else {
+            Recepción y gestión diaria · Acceso rápido
+          }
+        </p>
+      </div>
+
+      <div class="topbar-actions">
+        <a routerLink="/user-data" class="avatar-link" aria-label="Mi perfil" title="Mi perfil">
+          @if (avatarUrl(); as avatar) {
+            <img [src]="avatar" alt="Foto de perfil" class="topbar-avatar" />
+          } @else {
+            <span class="topbar-avatar topbar-avatar--initials" aria-hidden="true">
+              {{ userInitials() }}
+            </span>
+          }
+        </a>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          aria-label="Cambiar tema"
+          (click)="toggleTheme()"
+        >
+          <span class="favicon-glyph ico-theme" aria-hidden="true"></span>
+          <span>{{ isDarkTheme() ? 'Modo claro' : 'Modo oscuro' }}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          aria-label="Cerrar sesión"
+          (click)="logout()"
+        >
+          <span class="favicon-glyph ico-checkout" aria-hidden="true"></span>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </header>
+
+    <router-outlet />
+  </div>
+</main>
