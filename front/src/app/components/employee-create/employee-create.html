@@ -1,0 +1,232 @@
+<section class="page-shell employee-create-page">
+  <header class="glass-card page-header">
+    <div>
+      <span class="badge">Gestión de personal</span>
+      <h1>Nuevo empleado</h1>
+      <p class="subtitle">
+        Seleccioná un usuario <strong>GUEST</strong>, asigná roles operativos sin duplicados y completá los datos laborales.
+      </p>
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="loadCatalog()" [disabled]="loadingCatalog()">
+      Actualizar lista
+    </button>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert alert--error" role="alert">
+      <strong>Atención:</strong> {{ errorMessage() }}
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert alert--success" role="status">
+      <strong>Listo:</strong> {{ successMessage() }}
+    </div>
+  }
+
+  <div class="create-layout">
+    <!-- Columna 1: Selección de usuario GUEST -->
+    <section class="glass-card panel">
+      <div class="panel-head">
+        <div>
+          <h2>1. Usuario GUEST</h2>
+          <p class="panel-hint">Elegí la cuenta base que se asociará al legajo.</p>
+        </div>
+        <span class="count-pill">{{ guestUsers().length }}</span>
+      </div>
+
+      <div class="field">
+        <label for="guest-search">Buscar usuario</label>
+        <input
+          id="guest-search"
+          type="search"
+          class="input"
+          placeholder="Nombre, apellido, usuario, DNI o email..."
+          [value]="searchTerm()"
+          (input)="onSearchChange($event)"
+        />
+      </div>
+
+      @if (loadingCatalog()) {
+        <p class="state-text">Cargando usuarios GUEST...</p>
+      } @else if (guestUsers().length === 0) {
+        <p class="state-text">No hay usuarios GUEST que coincidan con la búsqueda.</p>
+      } @else {
+        <ul class="guest-list" role="listbox" aria-label="Usuarios GUEST disponibles">
+          @for (user of guestUsers(); track user.id) {
+            @let isSelected = form.controls.userId.value === user.id;
+            @let alreadyEmployee = isUserAlreadyEmployee(user.id);
+            <li>
+              <button
+                type="button"
+                class="guest-item"
+                [class.guest-item--selected]="isSelected"
+                [class.guest-item--disabled]="!user.enabled"
+                (click)="selectUser(user)"
+                [attr.aria-selected]="isSelected"
+              >
+                <div class="guest-main">
+                  <strong class="guest-name">{{ user.name }} {{ user.surname }}</strong>
+                  <span class="guest-meta">@{{ user.username }} · DNI {{ user.dni }}</span>
+                  <span class="guest-email">{{ user.email }}</span>
+                </div>
+
+                <div class="guest-badges">
+                  @if (!user.enabled) {
+                    <span class="tag tag--warn">Desactivado</span>
+                  } @else {
+                    <span class="tag tag--ok">Activo</span>
+                  }
+
+                  @if (alreadyEmployee) {
+                    <span class="tag tag--info">Con empleado</span>
+                  }
+                </div>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (form.controls.userId.touched && form.controls.userId.invalid) {
+        <p class="field-error">Debés seleccionar un usuario GUEST.</p>
+      }
+    </section>
+
+    <!-- Columna 2: Roles operativos y datos laborales -->
+    <form class="glass-card panel form-panel" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="panel-head">
+        <div>
+          <h2>2. Roles operativos</h2>
+          <p class="panel-hint">Al menos uno, sin repetir y excluyendo GUEST.</p>
+        </div>
+        <span class="count-pill">{{ selectedRoles().length }}</span>
+      </div>
+
+      <div class="role-picker">
+        <div class="field">
+          <label for="role-select">Agregar rol</label>
+          <select
+            id="role-select"
+            class="input"
+            (change)="onRoleSelectChange($event)"
+            [disabled]="availableRolesToAdd().length === 0"
+          >
+            <option value="">
+              @if (availableRolesToAdd().length === 0) {
+                Todos los roles disponibles ya están asignados
+              } @else {
+                Seleccioná un rol para agregar...
+              }
+            </option>
+            @for (opt of availableRolesToAdd(); track opt.value) {
+              <option [value]="opt.value">{{ opt.label }} — {{ opt.description }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="role-chips" aria-label="Roles seleccionados">
+          @if (selectedRoles().length === 0) {
+            <span class="empty-chips">Sin roles asignados todavía.</span>
+          } @else {
+            @for (role of selectedRoles(); track role) {
+              <span class="role-chip">
+                <span>{{ getRoleLabel(role) }}</span>
+                <button
+                  type="button"
+                  class="role-chip__remove"
+                  (click)="removeRole(role)"
+                  [attr.aria-label]="'Quitar rol ' + getRoleLabel(role)"
+                >
+                  ×
+                </button>
+              </span>
+            }
+          }
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="panel-head">
+        <div>
+          <h2>3. Datos del legajo</h2>
+          <p class="panel-hint">
+            @if (selectedUser(); as u) {
+              Usuario elegido: <strong>{{ u.name }} {{ u.surname }}</strong> (@{{ u.username }})
+            } @else {
+              Ningún usuario seleccionado todavía.
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="employee-number">Legajo / N° empleado</label>
+          <input
+            id="employee-number"
+            type="text"
+            class="input"
+            formControlName="employeeNumber"
+            placeholder="Ej. EMP-042"
+          />
+        </div>
+
+        <div class="field">
+          <label for="emergency-phone">Teléfono de emergencia</label>
+          <input
+            id="emergency-phone"
+            type="tel"
+            class="input"
+            formControlName="emergencyPhoneNumber"
+            placeholder="Ej. +54 223 555-0199"
+          />
+        </div>
+
+        <div class="field">
+          <label for="hire-date">Fecha de ingreso *</label>
+          <input id="hire-date" type="date" class="input" formControlName="hireDate" />
+          @if (form.controls.hireDate.touched && form.controls.hireDate.invalid) {
+            <p class="field-error">La fecha de ingreso es obligatoria.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="shift">Turno *</label>
+          <select id="shift" class="input" formControlName="shift">
+            @for (shift of shiftOptions; track shift.value) {
+              <option [value]="shift.value">{{ shift.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field field--full">
+          <label for="salary">Salario *</label>
+          <input
+            id="salary"
+            type="number"
+            class="input"
+            step="0.01"
+            min="0.01"
+            formControlName="salary"
+            placeholder="Ej. 850000"
+          />
+          @if (form.controls.salary.touched && form.controls.salary.invalid) {
+            <p class="field-error">Ingresá un salario válido mayor a 0.</p>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          @if (submitting()) {
+            Creando empleado...
+          } @else {
+            Crear empleado
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

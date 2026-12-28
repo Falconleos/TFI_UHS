@@ -10,6 +10,8 @@
 
     <nav class="navbar-actions">
       @if (isAuthenticated()) {
+        
+
         <a
           routerLink="/user-data"
           class="user-chip"
@@ -34,6 +36,12 @@
           </span>
         </a>
 
+        @if (isStaff()) {
+          <a routerLink="/staff-dashboard" class="btn btn-primary nav-btn">
+            Panel operativo
+          </a>
+        }
+
         <span class="nav-divider" aria-hidden="true"></span>
 
         <button type="button" class="btn btn-secondary nav-btn" (click)="logout()">
@@ -41,7 +49,7 @@
         </button>
       } @else {
         <a routerLink="/login" class="btn btn-ghost nav-btn">Iniciar sesión</a>
-        <a routerLink="/register" class="btn btn-primary nav-btn">Crear cuenta</a>
+        <a routerLink="/register" class="btn btn-primary nav-btn">Registrarse</a>
       }
 
       <button
