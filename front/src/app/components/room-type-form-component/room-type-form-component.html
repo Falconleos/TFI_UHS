@@ -1,0 +1,103 @@
+<section class="room-type-form-page">
+  <header class="form-header">
+    <div>
+      <h1>Nuevo tipo de habitación</h1>
+      <p>Completá los datos base para habilitarlo en el catálogo de habitaciones.</p>
+    </div>
+    <a routerLink="/staff-dashboard/rooms" class="btn-secondary">Volver</a>
+  </header>
+
+  @if (error(); as errorMsg) {
+    <div class="alert-error" role="alert">
+      {{ errorMsg }}
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-card" novalidate>
+    <div class="field">
+      <label for="name">Nombre</label>
+      <input
+        id="name"
+        type="text"
+        formControlName="name"
+        maxlength="50"
+        placeholder="Ej. Suite Ejecutiva"
+      />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small class="field-error">
+          @if (form.controls.name.hasError('required')) {
+            El nombre es obligatorio.
+          } @else {
+            Máximo 50 caracteres.
+          }
+        </small>
+      }
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="capacity">Capacidad (huéspedes)</label>
+        <input
+          id="capacity"
+          type="number"
+          min="1"
+          step="1"
+          formControlName="capacity"
+        />
+        @if (form.controls.capacity.touched && form.controls.capacity.invalid) {
+          <small class="field-error">Ingresá una capacidad mayor a 0.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="pricePerNight">Precio por noche</label>
+        <input
+          id="pricePerNight"
+          type="number"
+          min="0.01"
+          step="0.01"
+          formControlName="pricePerNight"
+        />
+        @if (form.controls.pricePerNight.touched && form.controls.pricePerNight.invalid) {
+          <small class="field-error">Ingresá un precio mayor a 0.</small>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="description">Descripción</label>
+      <textarea
+        id="description"
+        rows="4"
+        maxlength="250"
+        formControlName="description"
+        placeholder="Describí distribución, amenidades o vista..."
+      ></textarea>
+      <div class="field-meta">
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <small class="field-error">
+            @if (form.controls.description.hasError('required')) {
+              La descripción es obligatoria.
+            } @else {
+              Máximo 250 caracteres.
+            }
+          </small>
+        } @else {
+          <span></span>
+        }
+        <small class="counter">{{ form.controls.description.value.length }}/250</small>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a routerLink="/staff-dashboard/rooms" class="btn-secondary">Cancelar</a>
+      <button type="submit" class="btn-primary" [disabled]="submitting()">
+        @if (submitting()) {
+          Guardando...
+        } @else {
+          Guardar tipo
+        }
+      </button>
+    </div>
+  </form>
+</section>

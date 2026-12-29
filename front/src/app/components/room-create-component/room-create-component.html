@@ -1,0 +1,161 @@
+<section class="page-shell room-create-page">
+  <header class="glass-card create-header">
+    <div>
+      <a routerLink="/staff-dashboard/rooms" class="back-link">← Volver a habitaciones</a>
+      <h1>Nueva habitación</h1>
+      <p>Registrá una unidad operativa vinculada a un tipo de habitación.</p>
+    </div>
+
+    <div class="state-pill" aria-label="Estado inicial automático">
+      <span class="dot"></span>
+      Estado inicial: <strong>AVAILABLE</strong>
+    </div>
+  </header>
+
+  @if (submitError(); as msg) {
+    <div class="alert-error" role="alert">{{ msg }}</div>
+  }
+
+  <form class="create-layout" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="glass-card form-panel">
+      <h2>Datos de la habitación</h2>
+
+      <div class="field">
+        <label for="roomTypeId">Tipo de habitación</label>
+        <select id="roomTypeId" formControlName="roomTypeId" [disabled]="loadingTypes()">
+          @for (type of roomTypes(); track type.id) {
+            <option [ngValue]="type.id">
+              {{ type.name }} — {{ type.pricePerNight | currency:'USD':'symbol':'1.0-2' }}/noche
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="roomNumber">Número de habitación</label>
+          <input
+            id="roomNumber"
+            type="number"
+            min="1"
+            placeholder="Ej. 302"
+            formControlName="number"
+          />
+          @if (form.controls.number.touched && form.controls.number.invalid) {
+            <small class="field-error">Ingresá un número mayor a 0.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label>Estado operativo</label>
+          <div class="readonly-state">Disponible (AVAILABLE)</div>
+        </div>
+      </div>
+
+      <div class="media-section">
+        <div class="media-head">
+          <div>
+            <h3>Galería de fotos</h3>
+            <p>Agregá archivos locales o URLs y revisá la vista previa en tiempo real.</p>
+          </div>
+          <span class="counter-chip">{{ images().length }} / 8</span>
+        </div>
+
+        <div class="media-controls">
+          <label class="upload-dropzone">
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              (change)="onFilesSelected($event)"
+            />
+            <span>+ Seleccionar fotos desde el equipo</span>
+          </label>
+
+          <div class="url-adder">
+            <input
+              type="url"
+              placeholder="Pegar URL de imagen (https://...)"
+              [value]="imageUrlInput()"
+              (input)="onUrlInput($any($event.target).value)"
+              (keydown.enter)="$event.preventDefault(); addImageUrl()"
+            />
+            <button type="button" class="btn btn-secondary" (click)="addImageUrl()">
+              Agregar URL
+            </button>
+          </div>
+        </div>
+
+        @if (imageError(); as imgErr) {
+          <small class="field-error">{{ imgErr }}</small>
+        }
+
+        @if (images().length > 0) {
+          <div class="preview-grid">
+            @for (img of images(); track img.id; let idx = $index) {
+              <figure class="preview-card">
+                <img
+                  [src]="img.src"
+                  [alt]="img.label"
+                  (error)="handlePreviewError(img.id)"
+                />
+                @if (idx === 0) {
+                  <span class="cover-badge">Portada</span>
+                }
+                <button
+                  type="button"
+                  class="remove-btn"
+                  aria-label="Eliminar foto"
+                  (click)="removeImage(img.id)"
+                >
+                  ×
+                </button>
+                <figcaption>{{ img.label }}</figcaption>
+              </figure>
+            }
+          </div>
+        } @else {
+          <div class="empty-gallery">
+            Sin fotos cargadas todavía. La primera foto que agregues será la portada.
+          </div>
+        }
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/staff-dashboard/rooms" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting() || form.invalid">
+          {{ submitting() ? 'Guardando...' : 'Crear habitación' }}
+        </button>
+      </div>
+    </div>
+
+    <aside class="glass-card summary-panel">
+      <h3>Resumen del tipo</h3>
+      @if (selectedType(); as type) {
+        <div class="summary-card">
+          <div class="summary-top">
+            <strong>{{ type.name }}</strong>
+            <span class="tile-badge">{{ type.active ? 'Activo' : 'Inactivo' }}</span>
+          </div>
+          <p>{{ type.description }}</p>
+          <dl class="summary-meta">
+            <div>
+              <dt>Capacidad</dt>
+              <dd>{{ type.capacity }} huéspedes</dd>
+            </div>
+            <div>
+              <dt>Tarifa</dt>
+              <dd>{{ type.pricePerNight | currency:'USD':'symbol':'1.0-2' }} / noche</dd>
+            </div>
+            <div>
+              <dt>Estado inicial</dt>
+              <dd>AVAILABLE</dd>
+            </div>
+          </dl>
+        </div>
+      } @else {
+        <p class="muted">Seleccioná un tipo de habitación para ver su detalle.</p>
+      }
+    </aside>
+  </form>
+</section>

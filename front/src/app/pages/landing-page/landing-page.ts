@@ -19,6 +19,7 @@ export class LandingPage {
 
   readonly currentUser = this.authService.currentUser;
   readonly isAuthenticated = this.authService.isAuthenticated;
+  readonly isStaff = this.authService.isStaff;
   readonly isDarkTheme = this.themeService.isDark;
   readonly avatarUrl = signal<string | null>(null);
 

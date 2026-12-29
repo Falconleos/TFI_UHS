@@ -12,6 +12,7 @@ export class AuthService {
   private readonly userService = inject(UserService);
   private readonly authUrl = `${environment.apiUrl}/api/auth`;
 
+
   // Usuario logueado actual (null si no hay sesión)
   private readonly _currentUser = signal<UserResponseDTO | null>(null);
 
@@ -20,6 +21,10 @@ export class AuthService {
 
   readonly currentUser = this._currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this._currentUser() !== null);
+  readonly isStaff = computed(() => {
+    const roles = this._currentUser()?.roles ?? [];
+    return roles.some((role) => role !== 'GUEST');
+  });
 
   // Inicia sesión (el backend guarda las cookies HttpOnly) y trae el perfil
   login(request: LoginRequest): Observable<UserResponseDTO> {

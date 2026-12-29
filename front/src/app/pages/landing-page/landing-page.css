@@ -256,6 +256,15 @@ h1 {
     padding: 0.6rem 0.75rem;
   }
 
+  .navbar-actions {
+    gap: 0.4rem;
+  }
+
+  .nav-btn {
+    padding: 0.42rem 0.72rem;
+    font-size: 0.8rem;
+  }
+
   .brand-sub,
   .nav-divider,
   .welcome-label {
@@ -263,10 +272,10 @@ h1 {
   }
 
   .user-chip {
-    padding-right: 0.6rem;
+    padding-right: 0.55rem;
   }
 
   .welcome-username {
-    max-width: 100px;
+    max-width: 90px;
   }
 }

@@ -1,4 +1,5 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { EmployeeService } from '../../core/services/employee-service';
@@ -13,6 +14,7 @@ export interface EmployeeRow {
 }
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-employee-component',
   templateUrl: './employee-component.html',
   styleUrl: './employee-component.css',
@@ -81,6 +83,9 @@ export class EmployeeComponent {
     const start = (page - 1) * this.pageSize;
     return this.filteredRows().slice(start, start + this.pageSize);
   });
+
+  // Signal para el modal informativo
+  readonly conflictModalUser = signal<{ user: UserResponseDTO; employee: EmployeeResponseDTO } | null>(null);
 
   constructor() {
     effect(() => {
@@ -151,7 +156,6 @@ export class EmployeeComponent {
     );
 
     if (userIds.length === 0) {
-      this.avatarsByUserId.set({});
       return;
     }
 
@@ -179,5 +183,10 @@ export class EmployeeComponent {
     for (const url of Object.values(current)) {
       URL.revokeObjectURL(url);
     }
+    this.avatarsByUserId.set({});
   }
+
+  
+
+  
 }
