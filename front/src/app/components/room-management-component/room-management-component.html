@@ -1,0 +1,116 @@
+<section class="room-management-page">
+  <header class="glass-card management-header">
+    <div>
+      <h1>Gestión de habitaciones</h1>
+      <p>Administrá los tipos de habitación y el inventario operativo del hotel.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" (click)="loadData()" [disabled]="loading()">
+        Actualizar
+      </button>
+      <a routerLink="/staff-dashboard/room-types/new" class="btn btn-primary">
+        + Nuevo tipo de habitación
+      </a>
+    </div>
+  </header>
+
+  @if (error(); as errorMsg) {
+    <div class="alert-error" role="alert">
+      {{ errorMsg }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="glass-card status-card">
+      Cargando tipos de habitación y habitaciones...
+    </div>
+  } @else {
+    <section class="panel glass-card">
+      <div class="section-head">
+        <div>
+          <h2>Tipos de habitación</h2>
+          <p class="section-sub">{{ roomTypes().length }} registrados</p>
+        </div>
+      </div>
+
+      @if (roomTypes().length === 0) {
+        <div class="empty-preview">
+          <strong>Sin tipos de habitación todavía</strong>
+          <span>Creá el primero desde el botón superior para habilitar habitaciones.</span>
+        </div>
+      } @else {
+        <div class="room-types-grid">
+          @for (type of roomTypes(); track type.id) {
+            <article class="room-type-card">
+              <div class="card-top">
+                <h3>{{ type.name }}</h3>
+                <span class="tile-badge">
+                  {{ type.active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+
+              <p class="card-desc">{{ type.description }}</p>
+
+              <div class="card-meta">
+                <span>Capacidad: <strong>{{ type.capacity }}</strong></span>
+                <span><strong>{{ type.pricePerNight | currency:'USD':'symbol':'1.0-2' }}</strong> / noche</span>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-secondary card-action-btn"
+                (click)="openCreateRoom(type)"
+              >
+                Crear habitación
+              </button>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="panel glass-card">
+      <div class="section-head">
+        <div>
+          <h2>Habitaciones</h2>
+          <p class="section-sub">{{ rooms().length }} en inventario</p>
+        </div>
+      </div>
+
+      @if (rooms().length === 0) {
+        <div class="empty-preview">
+          <strong>No hay habitaciones cargadas</strong>
+          <span>Cuando existan habitaciones asociadas, aparecerán listadas acá.</span>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="rooms-table">
+            <thead>
+              <tr>
+                <th>Número</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                <th>Tarifa</th>
+                <th>Disponibilidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (room of rooms(); track room.id) {
+                <tr>
+                  <td><strong>#{{ room.number }}</strong></td>
+                  <td>{{ room.type.name }}</td>
+                  <td>
+                    <span class="tile-badge">{{ room.state }}</span>
+                  </td>
+                  <td>{{ room.type.pricePerNight | currency:'USD':'symbol':'1.0-2' }}</td>
+                  <td>{{ room.active ? 'Habilitada' : 'Deshabilitada' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</section>
